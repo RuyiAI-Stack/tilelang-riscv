@@ -1,0 +1,14 @@
+# Copy to config.mk and adjust paths, or pass these variables to make.
+# PYTHON must have this TileLang checkout installed/built with MLIR support.
+PYTHON = python
+LLVM_ROOT = $(WORKSPACE)/buddy-mlir/llvm/build
+BUDDY_ROOT = $(WORKSPACE)/buddy-mlir/build-24
+AME_ROOT = $(WORKSPACE)/AME_gem5
+RUNTIME_CLANG = $(AME_ROOT)/toolchain/install/bin/clang
+LD_LLD = $(dir $(RUNTIME_CLANG))ld.lld
+
+# Individual tools can be overridden as well:
+# BUDDY_OPT = /path/to/buddy-opt
+# BUDDY_TRANSLATE = /path/to/buddy-translate
+# LLC = /path/to/buddy-llc
+# BUILD_DIR = /path/to/output
