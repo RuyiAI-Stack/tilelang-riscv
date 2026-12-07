@@ -1,7 +1,8 @@
 # GEMM
 
-先激活已启用 MLIR 的 TileLang 环境，准备匹配的 Buddy/LLVM。
-在仓库根目录执行，将 `/path/to/...` 替换为实际路径：
+Activate a TileLang environment with MLIR enabled and prepare matching
+Buddy/LLVM builds. Run from the repository root, replacing `/path/to/...` with
+your actual paths:
 
 ```bash
 export TILELANG_RISCV_LLVM_ROOT=/path/to/llvm-build
@@ -11,4 +12,4 @@ export LD_LIBRARY_PATH="$TILELANG_RISCV_LLVM_ROOT/lib${LD_LIBRARY_PATH:+:$LD_LIB
 python examples/riscv/gemm/gemm.py
 ```
 
-程序在宿主上编译并执行 GEMM，打印计算结果。
+The program compiles and runs GEMM on the host, then prints the computed result.

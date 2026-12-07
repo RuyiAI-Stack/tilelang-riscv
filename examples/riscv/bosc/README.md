@@ -1,9 +1,11 @@
 # BOSC GEMM
 
-本例构建 INT8 `C += A @ B.T` 固件（A/B：16×64，C：16×16），包含四组板端数值自检。
+This example builds firmware for INT8 `C += A @ B.T` (A/B: 16×64, C: 16×16),
+with four sets of numerical checks that run on the board.
 
-先激活已启用 MLIR 的 TileLang 环境，准备匹配的 Buddy/LLVM（NR runtime 需支持 UART v1）。
-在仓库根目录执行，将 `/path/to/...` 替换为实际路径：
+Activate a TileLang environment with MLIR enabled and prepare matching Buddy/LLVM
+builds. The NR runtime must support UART v1. Run from the repository root,
+replacing `/path/to/...` with your actual paths:
 
 ```bash
 export BOSC_BUDDY_SOURCE=/path/to/buddy-mlir
@@ -13,14 +15,18 @@ source examples/riscv/bosc/env.sh
 python examples/riscv/bosc/build.py --output /path/to/output
 ```
 
-`--output` 须为新目录或空目录，省略时输出到 `examples/riscv/bosc/build/<时间戳>/`。
-将生成的 `bosc_gemm.bin` 复制到已配置的 FPGA 客户端后执行：
+`--output` must name a new or empty directory. If omitted, output is written to
+`examples/riscv/bosc/build/<timestamp>/`. Copy the generated `bosc_gemm.bin` to
+your configured FPGA client, then run:
 
 ```bash
 fpga-run /path/to/bosc_gemm.bin --timeout 600
 ```
 
-成功时数值检查为 `errors=0`，任务状态为 `completed`，应用退出码为 `0`。
+A successful run reports `errors=0`, task state `completed`, and application exit
+code `0`.
 
-修改算子时编辑 [kernel.py](kernel.py) 和 [launch.c](launch.c)，同步调整 shape、ABI 和参考计算；
-[build.py](build.py) 完成编译、链接及 ISA 检查。构建仅输出 ELF/bin。
+To change the operator, edit [kernel.py](kernel.py) and [launch.c](launch.c),
+keeping the shapes, ABI, and reference computation in sync. [build.py](build.py)
+handles compilation, linking, and ISA checks. The build produces only ELF/bin
+files.
