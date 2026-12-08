@@ -9,8 +9,8 @@ The directory name records the platform, Ztt version, and execution environment:
 `bosc_ztt_v0_6_gem5`. This example was previously named `ame_gem5`.
 The upstream simulator repository remains named `AME_gem5`.
 
-For the BOSC AME v0.55 FPGA platform, see
-[the AME v0.55 FPGA example](../bosc_ame_v0_55_fpga/README.md).
+For the BOSC v0.55 FPGA platform, see
+[the BOSCAME FPGA example](../bosc_ame_v0_55_fpga/README.md).
 These examples use different instruction encodings, lowering passes, and runtimes;
 build each for its matching target. The INT32 `4×4` operator is the workload
 tested here, and execution checks run in gem5.
@@ -34,6 +34,26 @@ The [Makefile](Makefile) defines all default tool paths, pass ordering, target
 arguments, link inputs, and gem5 commands. Python defines the TileLang operator
 and calls its export API; [export.py](export.py) does not invoke external compiler
 tools.
+
+## Buddy Dialect and ISA Mapping
+
+In the validated Buddy revision `da7d180e`,
+`midend/include/Dialect/AME/AME.td` explicitly defines the `ame` dialect for
+provisional Ztt v0.6. Its `--lower-ame` pass emits `llvm.riscv.ztt.*` intrinsics.
+`examples/AMEDialect` contains the corresponding examples; its `makefile`
+provides a 4×4 AME_gem5 profile using `+xame,+xame-gem5`.
+
+Buddy maintains separate dialects with AME in their names:
+
+| Buddy dialect directory under `midend/include/Dialect/` | MLIR namespace | Target in this revision |
+| --- | --- | --- |
+| `AME` | `ame.*` | Provisional Ztt v0.6; used by this example |
+| `BOSCAME` | `bosc_ame.*` | BOSCAME FPGA path, including the separate NR firmware example |
+| `XTAME` | `xt_ame.*` | XuanTie matrix extension |
+| `XSAIAME` | `xsai_ame.*` | XSAI Zames and Zmasync extensions |
+
+The Ztt mapping here applies to Buddy's specific `AME` dialect. The term AME
+alone does not identify which of these instruction sets is being used.
 
 ## Prerequisites and Tool Paths
 

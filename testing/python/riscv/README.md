@@ -128,7 +128,7 @@ TILELANG_DISABLE_CACHE=0 python -m pytest -q testing/python/riscv/test_riscv_cac
 ```
 
 For manual example usage, see [GEMM](../../../examples/riscv/gemm/README.md),
-[BOSC AME v0.55 FPGA](../../../examples/riscv/bosc_ame_v0_55_fpga/README.md), and
+[BOSC v0.55 FPGA](../../../examples/riscv/bosc_ame_v0_55_fpga/README.md), and
 [BOSC Ztt v0.6 gem5](../../../examples/riscv/bosc_ztt_v0_6_gem5/README.md).
 Execution on the v0.55 FPGA and simulation of Ztt v0.6 in gem5 are separate
 validation steps from the host and codegen tests above.

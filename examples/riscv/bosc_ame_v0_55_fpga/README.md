@@ -1,11 +1,14 @@
-# BOSC AME v0.55 FPGA GEMM
+# BOSC v0.55 FPGA GEMM (BOSCAME)
 
-This example targets the BOSC AME v0.55 FPGA platform. It builds bare-metal
+This example targets the BOSC v0.55 FPGA platform. It builds bare-metal
 NR firmware for INT8 `C += A @ B.T`, with A/B shaped `16×64` and INT32 C shaped
 `16×16`. The launcher runs four numerical checks on the board.
 
-The directory name records the platform, AME version, and execution environment:
-`bosc_ame_v0_55_fpga`. This example was previously named `bosc`.
+The directory name records the BOSCAME toolchain, FPGA platform revision, and
+execution environment: `bosc_ame_v0_55_fpga`. This example was previously named
+`bosc`. Here, `v0.55` is the project's FPGA platform label. Buddy's
+`examples/BOSCAMEFPGA/README.md` calls its target `NR / RAV0.5`; the directory
+name does not establish an AME ISA specification version.
 
 For the BOSC Ztt v0.6 gem5 platform, see
 [the Ztt v0.6 gem5 example](../bosc_ztt_v0_6_gem5/README.md).
@@ -15,7 +18,12 @@ specify the workload tested by this example.
 
 ## Toolchain and Runtime
 
-The FPGA path uses Buddy's BOSCAME pipeline:
+The FPGA path uses Buddy's BOSCAME dialect (`bosc_ame.*`), defined in
+`midend/include/Dialect/BOSCAME/BOSCAME.td`. Its examples live in
+`examples/BOSCAMEDialect` and `examples/BOSCAMEFPGA`. This is separate from
+Buddy's `AME` dialect (`ame.*`), which models Ztt v0.6 in the validated revision.
+
+The BOSCAME pipeline is:
 
 ```text
 TileLang → Linalg → kernel contract → BOSCAME plan → AME operations

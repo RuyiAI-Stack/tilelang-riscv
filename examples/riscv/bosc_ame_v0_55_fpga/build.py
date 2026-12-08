@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build TileLang INT8 GEMM firmware for the BOSC AME v0.55 FPGA."""
+"""Build TileLang INT8 GEMM firmware for the BOSC v0.55 FPGA."""
 
 from __future__ import annotations
 
