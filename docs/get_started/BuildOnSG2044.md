@@ -87,9 +87,9 @@ kernel = tilelang.compile(func, target="riscv")
 
 See [RISC-V tests](../../testing/python/riscv/README.md) for the full test suite.
 
-For runnable examples, see [GEMM](../../examples/riscv/gemm/README.md),
+For runnable examples, see [Host GEMM](../../examples/riscv/gemm/README.md),
 [BOSC v0.55 FPGA](../../examples/riscv/bosc_ame_v0_55_fpga/README.md), and
 [BOSC Ztt v0.6 gem5](../../examples/riscv/bosc_ztt_v0_6_gem5/README.md).
-GEMM uses the current host. The FPGA example requires Buddy BOSCAME tools and an NR runtime with UART
+Host GEMM uses the current host. The FPGA example requires Buddy BOSCAME tools and an NR runtime with UART
 v1 support; the gem5 example requires upstream Buddy Ztt tools and AME_gem5
 with its matching bare-metal runtime.
