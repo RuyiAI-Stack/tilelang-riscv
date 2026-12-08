@@ -1,0 +1,12 @@
+# Copy to config.mk, or override individual variables on the make command line.
+# PYTHON needs this TileLang checkout built with MLIR enabled.
+PYTHON = python
+LLVM_ROOT = $(WORKSPACE)/buddy-mlir/llvm/build
+BUDDY_ROOT = $(WORKSPACE)/buddy-mlir/build-24
+
+# Cross compiler on a development host; use GCC = gcc for native board builds.
+GCC = riscv64-linux-gnu-gcc
+
+# CPU IDs describe the tested firmware and can be changed for other systems.
+SG2044_CPU = 0
+K3_CPU = 8

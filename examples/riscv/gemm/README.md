@@ -1,43 +1,162 @@
-# Host GEMM
+# GEMM on SG2044 RVV and K3 IME
 
-This directory demonstrates GEMM through TileLang's general host adapter.
-`gemm.py` computes `C = A @ B` for `128×128` FP16 inputs and output, with FP32
-accumulation and `8×8×8` tiles. It compiles a host shared library, calls it from
-Python, and prints the resulting tensor.
+This example builds two standalone Linux executables from the tiled GEMM in
+[gemm.py](gemm.py). Both compute `C = A @ B` for `128×128` matrices with `8×8×8`
+tiles and FP32 accumulation/output.
 
-## Execution Scope
+| Make target | Platform | A/B storage | Matrix computation | Runtime setup |
+| --- | --- | --- | --- | --- |
+| `sg2044` | SG2044 | FP32 | LLVM auto-vectorization for `rv64gcv` | Bind a CPU and require `vlenb=16` |
+| `k3` | K3 A100 | FP16 | Buddy IME lowering to `smt.vfwmadot`, with FP32 accumulation | Register the current AI thread, bind an A100 CPU, require `vlenb=128` |
 
-`target="riscv"` selects this project's MLIR backend. The host adapter obtains
-the compiler target from `TILELANG_HOST_TRIPLE`, if set, or `clang -dumpmachine`.
-The generated library must be executable by the current Python process.
+The SG2044 route uses FP32 inputs to match its RVV compilation configuration.
+The K3 route uses the native FP16-input IME operation. The checker supplies the
+same exactly representable input values to both. These functional examples
+use different input storage types and do not provide comparative timings.
 
-This example contains no K3-specific launcher, explicit IME conversion, or
-archived K3 run reports. Running the host example on x86 does not validate it on
-K3. The script prints output; it does not perform an independent numerical
-comparison or collect benchmark timings.
+## Configure the Tools
 
-Keep these execution paths distinct:
+Use GNU Make 4.3 or newer, a Python environment containing this TileLang checkout
+built with `TILELANG_RISCV_MLIR_MODE=ON`, matching Buddy/LLVM tools, and a RISC-V
+Linux GCC with static libc and libm. Buddy must provide
+`--lower-linalg-to-ime='target=k3 a100-fp16=true'` and
+`--lower-ime='target=k3'`; its LLVM must recognize `spacemit-a100`.
 
-| Path | Compilation and execution | Validation scope |
+All defaults are visible at the top of the [Makefile](Makefile):
+
+| Variable | Default | Purpose |
 | --- | --- | --- |
-| This host GEMM example | General MLIR lowering, host shared library, Python call | The output printed by this exact program on the current host |
-| K3 RVV experiments | Explicit RISC-V/RVV build configuration and native execution on K3 | Separate hardware, numerical, and timing records for those kernels |
-| K3 IME experiments | Explicit IME lowering and packing, followed by native execution on K3 | Separate generated-instruction, numerical, and timing records for those kernels |
+| `PYTHON` | `python` | Export the TileLang operator |
+| `LLVM_ROOT` | `../buddy-mlir/llvm/build` | Clang and `llvm-objdump` |
+| `BUDDY_ROOT` | `../buddy-mlir/build-24` | `buddy-opt`, `buddy-translate`, `buddy-llc` |
+| `GCC` | `riscv64-linux-gnu-gcc` | Compile the scalar Linux launcher and checker; link static ELFs |
+| `BUILD_DIR` | This directory's `build/` | Intermediate artifacts and executables |
+| `SG2044_CPU` / `K3_CPU` | `0` / `8` | CPU selected by the corresponding `run-*` target |
 
-K3 experiment results belong to their own kernels and build configurations.
-They do not establish that this `gemm.py` has been validated on K3 or that the
-default host path automatically selects IME.
-
-## Run on the Current Host
-
-Activate a TileLang environment with MLIR enabled and prepare matching
-Buddy/LLVM builds. Run from the repository root, replacing `/path/to/...` with
-your actual paths:
+The tool roots are resolved alongside the TileLang repository. The environment
+variables `TILELANG_RISCV_LLVM_ROOT` and `TILELANG_RISCV_BUDDY_ROOT` can override
+them. Copy [config.mk.example](config.mk.example) to `config.mk` for persistent
+local configuration, or pass variables directly to Make:
 
 ```bash
-export TILELANG_RISCV_LLVM_ROOT=/path/to/llvm-build
-export TILELANG_RISCV_BUDDY_ROOT=/path/to/buddy-build
-export PATH="$TILELANG_RISCV_BUDDY_ROOT/bin:$TILELANG_RISCV_LLVM_ROOT/bin:$PATH"
-export LD_LIBRARY_PATH="$TILELANG_RISCV_LLVM_ROOT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-python examples/riscv/gemm/gemm.py
+make -C examples/riscv/gemm print-config
+make -C examples/riscv/gemm build \
+  PYTHON=/path/to/env/bin/python \
+  LLVM_ROOT=/path/to/llvm-build \
+  BUDDY_ROOT=/path/to/buddy-build \
+  GCC=/path/to/riscv64-linux-gnu-gcc
 ```
+
+Local `config.mk`, `build/`, and Python caches are ignored by Git. A native build
+on a board can use `GCC=gcc`; the Python, Buddy, and LLVM tools must also be
+available on that machine. The `run-*` targets build as needed, then execute the
+ELF on the current machine. They do not connect to a remote board.
+
+## Build and Inspect
+
+Run from the repository root:
+
+```bash
+make -C examples/riscv/gemm sg2044   # SG2044 ELF and RVV instruction check
+make -C examples/riscv/gemm k3       # K3 ELF and IME instruction check
+make -C examples/riscv/gemm build    # Both routes
+make -C examples/riscv/gemm -Bn k3   # Show the full K3 compilation commands
+```
+
+Python only defines and exports the operator. Make invokes every external tool:
+
+```text
+gemm.py --platform sg2044
+  → FP32 Linalg → scalar loops → LLVM IR
+  → Clang -march=rv64gcv -O3 -fvectorize → RVV object
+
+gemm.py --platform k3
+  → FP16/FP32 Linalg → lower-linalg-to-ime (target=k3, a100-fp16=true)
+  → lower-ime (target=k3) → LLVM IR
+  → buddy-llc -mcpu=spacemit-a100 → IME object
+
+each kernel object + scalar platform.c + runner.c → static Linux gemm.elf
+```
+
+The K3 build requires an `ime.vfwmadot` operation after IME conversion and
+rejects a remaining `linalg.matmul`. Its disassembly must contain
+`smt.vfwmadot` or its `0x9ec4482b` encoding: Buddy's A100 memref bridge emits a
+fixed-register dot through `.word`, which some disassemblers leave undecoded.
+The check inspects the object, so an assembly comment alone cannot satisfy it.
+The SG2044 disassembly must contain floating-point RVV arithmetic
+and exclude IME/AME instructions. A build passes only after its instruction
+checks pass. `-mcpu=spacemit-a100` alone does not perform the Linalg-to-IME
+conversion.
+
+Each platform preserves `kernel.tir`, `kernel.mlir`, `kernel.linalg.mlir`,
+`kernel.llvm.mlir`, `kernel.ll`, `kernel.s`, `kernel.o`, `kernel.disasm.txt`,
+`kernel_config.h`, and `gemm.elf` under `build/sg2044/` or `build/k3/`.
+The K3 route also preserves `kernel.ime.mlir`. `build/config.txt` records the
+tool paths and flags; changing configuration causes the build to regenerate
+the affected artifacts.
+
+## Execute on SG2044
+
+Copy `build/sg2044/gemm.elf` to SG2044 and run it there:
+
+```bash
+./gemm.elf --cpu 0
+```
+
+With the source and tools installed on SG2044, use:
+
+```bash
+make -C examples/riscv/gemm run-sg2044 GCC=gcc SG2044_CPU=0
+```
+
+## Execute on K3 A100
+
+Copy `build/k3/gemm.elf` to K3 and run it there:
+
+```bash
+./gemm.elf --cpu 8
+```
+
+With the source and tools installed on K3, use:
+
+```bash
+make -C examples/riscv/gemm run-k3 GCC=gcc K3_CPU=8
+```
+
+[platform.c](platform.c) writes `0` to `/proc/set_ai_thread` from the current
+thread, then sets CPU affinity and checks `vlenb=128` before calling the kernel.
+The launcher and checker are compiled for scalar `rv64gc`, so generated A100
+code is entered only after platform setup. The CPU numbering and proc interface
+match the tested Buddy K3 firmware; adapt them for other firmware. The FP16 IME
+operation requires the platform's FP16 mode (`MCPM.BF16=0`), as described by
+Buddy's `examples/IMEDialect/A100.md`.
+
+`SG2044_CPU` and `K3_CPU` affect Make's run targets. A copied executable accepts
+the CPU through `--cpu`; its defaults are 0 for SG2044 and 8 for K3. Platform
+setup failures exit before executing the generated kernel.
+
+## Numerical Checks and Validation Scope
+
+[runner.c](runner.c) checks every output against an independent FP64 scalar
+reference. Five cases cover zeros, left identity, signed inputs, cancellation,
+and right identity. Each case calls GEMM twice with freshly poisoned C buffers
+to check overwrite semantics. Input preservation, output finiteness, and guards
+before and after all three matrices are checked after every call.
+
+Successful board output ends with the corresponding line:
+
+```text
+SG2044 RVV GEMM: PASS (M=128, N=128, K=128, cases=5, calls=10, errors=0)
+K3 IME GEMM: PASS (M=128, N=128, K=128, cases=5, calls=10, errors=0)
+```
+
+Both static ELFs and their instruction checks have been validated on the
+development host. The shared operator and numerical checker have also been
+executed with scalar host code generation for both input storage types. These
+checks do not execute the generated RVV or IME code on hardware. This revision
+has not yet been validated on SG2044 or K3; earlier platform experiments use
+their own kernels and do not certify these executables.
+
+The inputs are finite FP16 normal values or zero, also exactly representable in
+FP32. This checker does not cover arbitrary FP16 subnormals, NaN/Inf inputs,
+dynamic shapes, or multithreaded GEMM. There is no performance timing claim.

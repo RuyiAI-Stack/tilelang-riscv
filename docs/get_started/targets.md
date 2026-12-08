@@ -46,7 +46,8 @@ kernel = tilelang.compile(func, target="riscv")
 
 The host adapter compiles and loads a library for the current host. Native
 RISC-V execution requires a RISC-V host and a compatible compiler toolchain.
-The [Host GEMM example](../../examples/riscv/gemm/README.md) uses this adapter;
+The [GEMM example](../../examples/riscv/gemm/README.md) provides explicit
+SG2044 RVV and K3 IME builds with standalone Linux runners;
 [BOSC v0.55 FPGA](../../examples/riscv/bosc_ame_v0_55_fpga/README.md) builds
 NR firmware with `+xboscame`. [BOSC Ztt v0.6 gem5](../../examples/riscv/bosc_ztt_v0_6_gem5/README.md)
 uses upstream Buddy AME passes and `+xame,+xame-gem5` to build bare-metal ELFs

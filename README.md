@@ -82,7 +82,7 @@ Run the examples from the repository root after configuring the toolchain:
 
 | Example | Usage | Output |
 | --- | --- | --- |
-| [Host GEMM](./examples/riscv/gemm/README.md) | Compile and execute FP16 GEMM on the current host | Printed result |
+| [SG2044 RVV / K3 IME GEMM](./examples/riscv/gemm/README.md) | Build FP32 RVV GEMM for SG2044 or FP16/FP32 IME GEMM for K3 | Static Linux ELF and numerical checks |
 | [BOSC v0.55 FPGA](./examples/riscv/bosc_ame_v0_55_fpga/README.md) | Build INT8 GEMM firmware with `+xboscame` and the NR runtime supporting UART v1 | FPGA ELF/bin |
 | [BOSC Ztt v0.6 gem5](./examples/riscv/bosc_ztt_v0_6_gem5/README.md) | Lower INT32 GEMM with upstream Buddy AME passes and `+xame,+xame-gem5`; compare scalar and Ztt execution | Bare-metal ELF, gem5 reports |
 
@@ -91,9 +91,9 @@ host's compiler target. The BOSC examples use separate builds for the v0.55
 FPGA platform through Buddy BOSCAME and for Ztt v0.6 through Buddy AME in gem5.
 In their directory names, `v0_55` labels the FPGA platform revision and `v0_6`
 labels the Ztt specification revision. Each requires its matching toolchain and
-runtime. Host GEMM is a generic shared-library example. K3 RVV and IME
-experiments have separate build and validation records; their results do not
-validate this exact host example.
+runtime. The GEMM directory provides explicit SG2044 RVV and K3 IME builds
+and board launchers. Its README separates build and host checks from actual
+hardware validation.
 
 ## Run Tests
 
@@ -164,7 +164,7 @@ When adding support for a new TileLang operator, prefer this workflow:
 - [Understanding Targets](./docs/get_started/targets.md)
 - [Build and Run on SG2044](./docs/get_started/BuildOnSG2044.md)
 - [RISC-V test suite layout](./testing/python/riscv/README.md)
-- [Host GEMM example](./examples/riscv/gemm/README.md)
+- [SG2044 RVV / K3 IME GEMM example](./examples/riscv/gemm/README.md)
 - [BOSC v0.55 FPGA example](./examples/riscv/bosc_ame_v0_55_fpga/README.md)
 - [BOSC Ztt v0.6 gem5 example](./examples/riscv/bosc_ztt_v0_6_gem5/README.md)
 
