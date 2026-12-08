@@ -59,10 +59,11 @@ alone does not identify which of these instruction sets is being used.
 
 You need GNU Make ≥ 4.3, a TileLang Python environment with MLIR enabled, updated
 Buddy and LLVM builds, and a working AME_gem5 build with its matching Clang/LLD.
-Run from the TileLang repository root:
+Run from the TileLang repository root. Replace `tilelang-env` with the name
+of your MLIR-enabled TileLang environment:
 
 ```bash
-conda activate opt
+conda activate tilelang-env
 make -C examples/riscv/bosc_ztt_v0_6_gem5 print-config
 ```
 
