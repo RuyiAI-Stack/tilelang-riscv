@@ -7,7 +7,8 @@ The documentation was built upon [Sphinx](https://www.sphinx-doc.org/en/master/)
 - [Build and run on SG2044](get_started/BuildOnSG2044.md)
 - [Target selection](get_started/targets.md)
 - [GEMM example](../examples/riscv/gemm/README.md)
-- [BOSC GEMM example](../examples/riscv/bosc/README.md)
+- [BOSC AME v0.55 FPGA example](../examples/riscv/bosc_ame_v0_55_fpga/README.md)
+- [BOSC Ztt v0.6 gem5 example](../examples/riscv/bosc_ztt_v0_6_gem5/README.md)
 - [RISC-V tests](../testing/python/riscv/README.md)
 
 ## Dependencies

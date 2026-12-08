@@ -103,7 +103,7 @@ $(BUILD_DIR)/scalar/kernel.llvm.mlir: $(BUILD_DIR)/linalg.mlir $(BUDDY_OPT) $(CO
 	mkdir -p "$(@D)"
 	"$(BUDDY_OPT)" "$<" $(LLVM_LOWERING) -o "$@"
 
-# Route 2: Buddy's ZTT v0.6 lowering. The pass owns AME and emits its fallback.
+# Route 2: BOSC Ztt v0.6 for gem5. Buddy manages AME and emits its fallback.
 $(BUILD_DIR)/ztt/kernel.ame.mlir: $(BUILD_DIR)/linalg.mlir $(BUDDY_OPT) $(CONFIG_FILES)
 	mkdir -p "$(@D)"
 	"$(BUDDY_OPT)" "$<" --lower-linalg-to-ame='target=gem5' -o "$@"

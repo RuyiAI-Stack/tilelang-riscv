@@ -4,8 +4,9 @@ TileLang compiler backend for RISC-V platforms.
 
 This repository extends [TileLang](https://github.com/tile-ai/tilelang) with a
 structured MLIR-backed RISC-V target. It is intended for native execution on
-RISC-V systems such as SG2044, host-side kernel development, and BOSC AME
-FPGA firmware generation through Buddy MLIR.
+RISC-V systems such as SG2044, host-side kernel development, BOSC AME v0.55
+FPGA firmware generation, and BOSC Ztt v0.6 simulation with AME_gem5 through
+Buddy MLIR.
 
 The RISC-V path does not require a CUDA or AMD GPU toolchain. It uses MLIR for
 structured lowering and a native RISC-V C/C++ toolchain for host execution.
@@ -29,7 +30,8 @@ The main focus of this repository is:
 - a `target="riscv"` backend for TileLang
 - TIR to structured MLIR lowering
 - native RISC-V host-library generation and execution
-- BOSC AME INT8 GEMM firmware generation
+- BOSC AME v0.55 FPGA INT8 GEMM firmware generation
+- BOSC Ztt v0.6 INT32 GEMM compilation and gem5 validation
 - compatibility with TileLang operator implementations, TileOps and TileKernels
 - correctness validation on real RISC-V hardware
 
@@ -81,10 +83,14 @@ Run the examples from the repository root after configuring the toolchain:
 | Example | Usage | Output |
 | --- | --- | --- |
 | [GEMM](./examples/riscv/gemm/README.md) | Compile and execute FP16 GEMM on the current host | Printed result |
-| [BOSC GEMM](./examples/riscv/bosc/README.md) | Build INT8 GEMM firmware with Buddy AME tools and an NR runtime supporting UART v1 | FPGA ELF/bin |
+| [BOSC AME v0.55 FPGA](./examples/riscv/bosc_ame_v0_55_fpga/README.md) | Build INT8 GEMM firmware with `+xboscame` and the NR runtime supporting UART v1 | FPGA ELF/bin |
+| [BOSC Ztt v0.6 gem5](./examples/riscv/bosc_ztt_v0_6_gem5/README.md) | Lower INT32 GEMM with upstream Buddy AME passes and `+xame,+xame-gem5`; compare scalar and Ztt execution | Bare-metal ELF, gem5 reports |
 
 `target="riscv"` selects the MLIR backend. The host adapter uses the current
-host's compiler target; the BOSC example uses a separate firmware build.
+host's compiler target. The BOSC examples use separate builds for the AME
+v0.55 FPGA platform and the Ztt v0.6 gem5 platform. Their directory names encode
+the platform, AME/Ztt version, and execution environment; version dots become
+underscores (`v0_55`, `v0_6`). Each requires its matching toolchain and runtime.
 
 ## Run Tests
 
@@ -156,7 +162,8 @@ When adding support for a new TileLang operator, prefer this workflow:
 - [Build and Run on SG2044](./docs/get_started/BuildOnSG2044.md)
 - [RISC-V test suite layout](./testing/python/riscv/README.md)
 - [GEMM example](./examples/riscv/gemm/README.md)
-- [BOSC GEMM example](./examples/riscv/bosc/README.md)
+- [BOSC AME v0.55 FPGA example](./examples/riscv/bosc_ame_v0_55_fpga/README.md)
+- [BOSC Ztt v0.6 gem5 example](./examples/riscv/bosc_ztt_v0_6_gem5/README.md)
 
 ## Contributing
 

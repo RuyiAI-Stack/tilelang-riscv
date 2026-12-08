@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the TileLang INT8 GEMM firmware for BOSC AME."""
+"""Build TileLang INT8 GEMM firmware for the BOSC AME v0.55 FPGA."""
 
 from __future__ import annotations
 
@@ -169,7 +169,7 @@ def main():
         parser.error("Buddy NR runtime must support UART v1; update BOSC_BUDDY_SOURCE")
     for name in ("TILELANG_RISCV_LLVM_ROOT", "TILELANG_RISCV_BUDDY_ROOT"):
         if not os.environ.get(name):
-            parser.error(f"Set {name} or source examples/riscv/bosc/env.sh first")
+            parser.error(f"Set {name} or source examples/riscv/bosc_ame_v0_55_fpga/env.sh first")
     llvm_bin = Path(os.environ["TILELANG_RISCV_LLVM_ROOT"]).expanduser().resolve() / "bin"
     buddy_bin = Path(os.environ["TILELANG_RISCV_BUDDY_ROOT"]).expanduser().resolve() / "bin"
     output.mkdir(parents=True, exist_ok=True)

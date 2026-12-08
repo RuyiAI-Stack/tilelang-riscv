@@ -1,8 +1,19 @@
-# TileLang → Linalg → RISC-V / Ztt → AME_gem5
+# BOSC Ztt v0.6 gem5 GEMM
 
+This example targets the BOSC Ztt v0.6 platform simulated by AME_gem5.
 Starting from the same [kernel.py](kernel.py), compare two complete compilation
-paths: ordinary RISC-V and Ztt 0.6. The operator is a static INT32 `4×4` matmul
+paths: ordinary RISC-V and Ztt v0.6. The operator is a static INT32 `4×4` matmul
 accumulation, `C += A @ B`.
+
+The directory name records the platform, Ztt version, and execution environment:
+`bosc_ztt_v0_6_gem5`. This example was previously named `ame_gem5`.
+The upstream simulator repository remains named `AME_gem5`.
+
+For the BOSC AME v0.55 FPGA platform, see
+[the AME v0.55 FPGA example](../bosc_ame_v0_55_fpga/README.md).
+These examples use different instruction encodings, lowering passes, and runtimes;
+build each for its matching target. The INT32 `4×4` operator is the workload
+tested here, and execution checks run in gem5.
 
 ```mermaid
 flowchart TD
@@ -32,7 +43,7 @@ Run from the TileLang repository root:
 
 ```bash
 conda activate opt
-make -C examples/riscv/ame_gem5 print-config
+make -C examples/riscv/bosc_ztt_v0_6_gem5 print-config
 ```
 
 `PYTHON` defaults to `python` in the current environment. Default tool roots are
@@ -50,7 +61,7 @@ You can also supply the roots with `TILELANG_RISCV_LLVM_ROOT`,
 the configuration:
 
 ```bash
-make -C examples/riscv/ame_gem5 test \
+make -C examples/riscv/bosc_ztt_v0_6_gem5 test \
   PYTHON=/path/to/env/bin/python \
   LLVM_ROOT=/path/to/llvm-build \
   BUDDY_ROOT=/path/to/buddy-build \
@@ -77,12 +88,12 @@ toolchain automatically.
 ## Inspecting and Running Each Stage
 
 ```bash
-make -C examples/riscv/ame_gem5 export   # kernel.py → kernel.tir + kernel.mlir
-make -C examples/riscv/ame_gem5 linalg   # → canonicalized linalg.mlir
-make -C examples/riscv/ame_gem5 ame      # Linalg → AME dialect
-make -C examples/riscv/ame_gem5 scalar   # Linalg → ordinary RISC-V ELF
-make -C examples/riscv/ame_gem5 ztt      # Linalg → Ztt ELF
-make -C examples/riscv/ame_gem5 test     # Run and check both ELFs
+make -C examples/riscv/bosc_ztt_v0_6_gem5 export   # kernel.py → kernel.tir + kernel.mlir
+make -C examples/riscv/bosc_ztt_v0_6_gem5 linalg   # → canonicalized linalg.mlir
+make -C examples/riscv/bosc_ztt_v0_6_gem5 ame      # Linalg → AME dialect
+make -C examples/riscv/bosc_ztt_v0_6_gem5 scalar   # Linalg → ordinary RISC-V ELF
+make -C examples/riscv/bosc_ztt_v0_6_gem5 ztt      # Linalg → Ztt ELF
+make -C examples/riscv/bosc_ztt_v0_6_gem5 test     # Run and check both ELFs
 ```
 
 `make build` builds both branches. `make test-scalar` and `make test-ztt` run
