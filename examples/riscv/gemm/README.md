@@ -150,12 +150,30 @@ SG2044 RVV GEMM: PASS (M=128, N=128, K=128, cases=5, calls=10, errors=0)
 K3 IME GEMM: PASS (M=128, N=128, K=128, cases=5, calls=10, errors=0)
 ```
 
-Both static ELFs and their instruction checks have been validated on the
-development host. The shared operator and numerical checker have also been
-executed with scalar host code generation for both input storage types. These
-checks do not execute the generated RVV or IME code on hardware. This revision
-has not yet been validated on SG2044 or K3; earlier platform experiments use
-their own kernels and do not certify these executables.
+Both static ELFs and their instruction checks have passed on the development
+host. Scalar host controls have also passed for both input storage types.
+
+On December 8, 2026, the K3 executable built from commit `a3d2467a` passed on a
+physical K3 A100 board running Linux `6.18.3-generic`. The launcher registered
+the current AI thread and selected CPU 8 with `vlenb=128`. The copied ELF's
+SHA256 matched the development-host artifact:
+
+```text
+6c544b743062eb7c59e80eea343de496365eaa01ba45c9a8f2ad2524e47063f1
+```
+
+Running `timeout 120 ./gemm.elf --cpu 8` produced:
+
+```text
+Platform: K3 IME, cpu=8, vlenb=128
+K3 IME GEMM: PASS (M=128, N=128, K=128, cases=5, calls=10, errors=0)
+EXIT_STATUS=0
+```
+
+This executes the generated IME kernel, including its `smt.vfwmadot` encoding;
+there is no scalar kernel fallback in this executable. All output, repeated-call,
+input-preservation, and guard checks passed. The SG2044 executable still requires
+validation on an SG2044 board.
 
 The inputs are finite FP16 normal values or zero, also exactly representable in
 FP32. This checker does not cover arbitrary FP16 subnormals, NaN/Inf inputs,
