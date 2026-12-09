@@ -1,14 +1,19 @@
+"""Shared tiled GEMM definition and MLIR export for SG2044 RVV and K3 IME."""
+
 import tilelang
 import tilelang.language as T
 
+M = N = K = 128
+BLOCK = 8
+
 
 @tilelang.jit(out_idx=[-1])
-def matmul(M, N, K, block_M, block_N, block_K, dtype=T.float16, accum_dtype=T.float32):
+def matmul(M, N, K, block_M, block_N, block_K, dtype=T.float16, accum_dtype=T.float32, out_dtype=T.float32):
     @T.prim_func
     def gemm(
         A: T.Tensor((M, K), dtype),
         B: T.Tensor((K, N), dtype),
-        C: T.Tensor((M, N), dtype),
+        C: T.Tensor((M, N), out_dtype),
     ):
         with T.Kernel(T.ceildiv(N, block_N), T.ceildiv(M, block_M), threads=128) as (bx, by):
             A_shared = T.alloc_shared((block_M, block_K), dtype)
@@ -27,20 +32,24 @@ def matmul(M, N, K, block_M, block_N, block_K, dtype=T.float16, accum_dtype=T.fl
 
 
 def main():
-    import torch
+    import argparse
+    from pathlib import Path
 
-    a = torch.randn(128, 128).half()
-    b = torch.randn(128, 128).half()
-
-    kernel = tilelang.compile(
-        matmul.get_tir(128, 128, 128, 8, 8, 8),
-        out_idx=[-1],
-        target="riscv",
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--platform", choices=("sg2044", "k3"), required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    dtype = "float16" if args.platform == "k3" else "float32"
+    kernel = matmul.get_tir(M, N, K, BLOCK, BLOCK, BLOCK, dtype=dtype)
+    artifact = tilelang.lower(kernel, target="riscv")
+    if "Placeholder MLIR" in artifact.kernel_source:
+        raise RuntimeError("Build TileLang with TILELANG_RISCV_MLIR_MODE=ON")
+    args.output.mkdir(parents=True, exist_ok=True)
+    (args.output / "kernel.tir").write_text(kernel.script() + "\n")
+    (args.output / "kernel.mlir").write_text(artifact.kernel_source)
+    (args.output / "kernel_config.h").write_text(
+        f"#pragma once\n#define GEMM_M {M}\n#define GEMM_N {N}\n#define GEMM_K {K}\n#define GEMM_K3 {int(args.platform == 'k3')}\n"
     )
-    c = kernel(a, b)
-
-    print("c:")
-    print(c)
 
 
 if __name__ == "__main__":

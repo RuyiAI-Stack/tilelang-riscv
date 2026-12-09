@@ -1,2 +1,4 @@
 /dumps/
+/build/
+/config.mk
 __pycache__/

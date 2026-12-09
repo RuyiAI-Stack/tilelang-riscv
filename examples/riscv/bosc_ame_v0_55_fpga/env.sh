@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Source after activating a TileLang environment with MLIR support.
+# BOSC v0.55 FPGA: source after activating a TileLang environment with MLIR support.
 _bosc_example_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 _bosc_repo_root="$(cd -- "${_bosc_example_dir}/../../.." && pwd)"
 export BOSC_BUDDY_SOURCE="${BOSC_BUDDY_SOURCE:-$(dirname -- "${_bosc_repo_root}")/buddy-mlir}"
