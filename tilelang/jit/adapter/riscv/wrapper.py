@@ -746,19 +746,17 @@ def _riscv_clang_flags(
 
 
 def _infer_riscv_abi_flag(obj_path: Path) -> list[str]:
-    llvm_readelf = resolve_tool("llvm-readelf", required=False)
-    if llvm_readelf is None:
+    # The same RV64GC ISA can use lp64, lp64f or lp64d. The linker checks
+    # EF_RISCV_FLOAT_ABI in e_flags, not the extensions in Tag_RISCV_arch.
+    with obj_path.open("rb") as obj:
+        header = obj.read(64)
+    if len(header) != 64 or not header.startswith(b"\x7fELF\x02\x01"):  # little-endian ELF64
         return []
-    proc = _run_checked([str(llvm_readelf), "-A", str(obj_path)])
-    match = re.search(r"TagName:\s+arch\s+Value:\s+([^\s]+)", proc.stdout)
-    if match is None:
+    if int.from_bytes(header[18:20], "little") != 243:  # EM_RISCV
         return []
-    arch = re.sub(r"\d+p\d+", "", match.group(1))
-    if "g" in arch or "d" in arch:
-        return ["-mabi=lp64d"]
-    if "f" in arch:
-        return ["-mabi=lp64f"]
-    return ["-mabi=lp64"]
+    flags = int.from_bytes(header[48:52], "little")
+    abi = {0x0: "lp64", 0x2: "lp64f", 0x4: "lp64d"}.get(flags & 0x6)
+    return [f"-mabi={abi}"] if abi else []
 
 
 def _freestanding_runner_source(signature: _FunctionSignature, args: tuple[Any, ...]) -> tuple[str, list[np.ndarray]]:

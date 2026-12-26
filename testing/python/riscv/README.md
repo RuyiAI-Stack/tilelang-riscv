@@ -6,7 +6,9 @@ This directory contains TileLang RISC-V backend tests.
 
 - `test_riscv_*.py`: core backend tests for target parsing, toolchain lookup,
   TLAdapter pass execution, artifact export, cache reload, and JIT runtime
-  correctness.
+  correctness. For little-endian RV64 kernels, `build_qemu_executable` matches
+  the harness to the kernel object's ELF float ABI (`lp64`, `lp64f`, or `lp64d`).
+  The instruction set alone does not identify the calling convention.
 - `codegen_ops/`: synthetic RISC-V MLIR/codegen tests.  See
   `codegen_ops/README.md` for the per-file breakdown and dump options.
 - `TileKernels/`: runtime correctness tests covering the 48 JIT factories in
