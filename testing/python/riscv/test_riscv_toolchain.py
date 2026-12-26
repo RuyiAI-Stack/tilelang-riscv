@@ -33,6 +33,23 @@ def _make_fake_toolchain(root: Path) -> None:
         tool_path.chmod(0o755)
 
 
+@pytest.mark.parametrize(
+    ("flags", "expected"),
+    [(0x0, ["-mabi=lp64"]), (0x1, ["-mabi=lp64"]), (0x3, ["-mabi=lp64f"]), (0x5, ["-mabi=lp64d"]), (0x6, [])],
+)
+def test_qemu_abi_from_elf_flags_without_readelf(monkeypatch, tmp_path, flags, expected):
+    monkeypatch.setattr(riscv_wrapper, "resolve_tool", lambda *args, **kwargs: None)
+    # Little-endian ELF64 for EM_RISCV, with no architecture attributes.
+    header = bytearray(64)
+    header[:7] = b"\x7fELF\x02\x01\x01"
+    header[18:20] = (243).to_bytes(2, "little")
+    header[48:52] = flags.to_bytes(4, "little")
+    obj = tmp_path / "kernel.o"
+    obj.write_bytes(header)
+
+    assert riscv_wrapper._infer_riscv_abi_flag(obj) == expected
+
+
 def test_toolchain_env_root_wins(monkeypatch, tmp_path):
     fake_root = tmp_path / "llvm-install"
     _make_fake_toolchain(fake_root)
